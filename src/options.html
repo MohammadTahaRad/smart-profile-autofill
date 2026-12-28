@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>مشخصات من — پرکننده هوشمند فرم</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>مشخصات من</h1>
+  <p class="sub">یک بار اینجا ذخیره کن؛ بعد روی هر سایتی از پاپ‌آپ افزونه دکمه «فرم رو پر کن» رو بزن.</p>
+
+  <div class="warn">
+    🔒 این اطلاعات <b>فقط روی همین مرورگر</b> (chrome.storage.local) ذخیره می‌شن و هیچ‌جا ارسال نمی‌شن.
+    افزونه عمداً فیلد رمز عبور، کد تأیید پیامکی و شماره کارت رو پر نمی‌کنه؛ اون‌ها رو همیشه خودت وارد کن.
+    کد ملی و تاریخ تولد اختیاری‌ان؛ فقط اگه لازم داری پرشون کن.
+  </div>
+
+  <form id="profile-form">
+    <div class="grid" id="fields"></div>
+
+    <h2>فیلدهای دلخواه</h2>
+    <p class="sub">مثلاً «نام دانشگاه» یا «شماره دانشجویی»؛ افزونه فیلدی رو که برچسبش شبیه این باشه پر می‌کنه.</p>
+    <div id="custom-fields"></div>
+    <button type="button" class="secondary" id="add-custom">+ افزودن فیلد دلخواه</button>
+
+    <div class="row">
+      <button type="submit">ذخیره مشخصات</button>
+      <button type="button" class="danger" id="clear">پاک کردن همه</button>
+      <span class="status" id="status"></span>
+    </div>
+  </form>
+
+  <script src="options.js"></script>
+</body>
+</html>

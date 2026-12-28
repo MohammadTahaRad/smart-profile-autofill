@@ -1,0 +1,26 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "src/popup.html",
+    "default_title": "فرم رو پر کن"
+  },
+  "description": "مشخصاتت رو یک بار ذخیره کن و فرم هر سایتی رو با یک کلیک پر کن. اطلاعات فقط روی مرورگر خودت می‌مونه.",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "پرکننده هوشمند فرم | Smart Profile Autofill",
+  "options_page": "src/options.html",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "version": "0.1.0"
+}
