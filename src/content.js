@@ -53,7 +53,8 @@
   }
 
   window.__smartProfileAutofillFill = function (profile, overwrite) {
-    profile = profile || {};
+    // Derived values (split name/date, ASCII digits) fill more form layouts.
+    profile = M.deriveProfile ? M.deriveProfile(profile) : (profile || {});
     var result = { filled: 0, skippedExisting: 0, candidates: 0, keys: [] };
     var elements = document.querySelectorAll("input, textarea, select");
 

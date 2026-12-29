@@ -82,3 +82,49 @@ test("normalize unifies Persian/Arabic variants", () => {
   assert.equal(M.normalizeText("نام‌خانوادگي"), "نام خانوادگی");
   assert.equal(M.matchField({ type: "text", label: "نام خانوادگي" }), "lastName");
 });
+
+test("split birth-date fields match before generic birth date", () => {
+  assert.equal(M.matchField({ type: "text", label: "روز تولد" }), "birthDay");
+  assert.equal(M.matchField({ type: "text", label: "ماه تولد" }), "birthMonth");
+  assert.equal(M.matchField({ type: "text", label: "سال تولد" }), "birthYear");
+  assert.equal(M.matchField({ type: "text", autocomplete: "bday-month" }), "birthMonth");
+  assert.equal(M.matchField({ type: "date", label: "تاریخ تولد" }), "birthDate");
+});
+
+test("confirm-email fields get the saved email", () => {
+  assert.equal(M.matchField({ type: "text", label: "تکرار ایمیل" }), "email");
+  assert.equal(M.matchField({ type: "text", label: "Confirm email" }), "email");
+});
+
+test("deriveProfile splits and joins names", () => {
+  const a = M.deriveProfile({ fullName: "Ali Reza Ahmadi" });
+  assert.equal(a.firstName, "Ali");
+  assert.equal(a.lastName, "Reza Ahmadi");
+  const b = M.deriveProfile({ firstName: "Sara", lastName: "Karimi" });
+  assert.equal(b.fullName, "Sara Karimi");
+  // Explicit values are never overwritten by derived ones.
+  const c = M.deriveProfile({ fullName: "Ali Ahmadi", firstName: "Alireza" });
+  assert.equal(c.firstName, "Alireza");
+});
+
+test("deriveProfile splits birth date and normalizes digits", () => {
+  const p = M.deriveProfile({
+    birthDate: "2008-04-24",
+    nationalId: "۰۱۲۳۴۵۶۷۸۹",
+    postalCode: "12345-67890",
+    phone: "۰۹۱۲ ۳۴۵ ۶۷۸۹",
+  });
+  assert.equal(p.birthYear, "2008");
+  assert.equal(p.birthMonth, "4");
+  assert.equal(p.birthDay, "24");
+  assert.equal(p.nationalId, "0123456789");
+  assert.equal(p.postalCode, "1234567890");
+  assert.equal(p.phone, "09123456789");
+});
+
+test("deriveProfile leaves the saved profile untouched", () => {
+  const saved = { fullName: "Ali Ahmadi", nationalId: "۰۱۲۳" };
+  M.deriveProfile(saved);
+  assert.equal(saved.firstName, undefined);
+  assert.equal(saved.nationalId, "۰۱۲۳");
+});

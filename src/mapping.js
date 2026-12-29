@@ -43,6 +43,14 @@
       keywords: ["nationalid", "nationalcode", "national id", "national code", "کد ملی", "شماره ملی", "شناسه ملی"] },
     { key: "postalCode", autocomplete: ["postal-code"],
       keywords: ["postalcode", "postal code", "zip code", "zipcode", "کد پستی"] },
+    // Split birth-date fields (many signup forms ask day/month/year apart);
+    // values are derived from the saved birthDate by deriveProfile().
+    { key: "birthDay", autocomplete: ["bday-day"],
+      keywords: ["birth day", "day of birth", "روز تولد"] },
+    { key: "birthMonth", autocomplete: ["bday-month"],
+      keywords: ["birth month", "month of birth", "ماه تولد"] },
+    { key: "birthYear", autocomplete: ["bday-year"],
+      keywords: ["birth year", "year of birth", "سال تولد"] },
     { key: "birthDate", autocomplete: ["bday"],
       keywords: ["birthdate", "dateofbirth", "birth date", "date of birth", "birthday", "تاریخ تولد"] },
     { key: "fullName", autocomplete: ["name"],
@@ -52,7 +60,8 @@
     { key: "lastName", autocomplete: ["family-name"],
       keywords: ["lastname", "last name", "family name", "surname", "نام خانوادگی", "فامیلی"] },
     { key: "email", autocomplete: ["email"], types: ["email"],
-      keywords: ["emailaddress", "email", "e mail", "ایمیل", "پست الکترونیک", "پست الکترونیکی"] },
+      keywords: ["confirm email", "repeat email", "email again", "تکرار ایمیل", "تایید ایمیل", "تأیید ایمیل",
+        "emailaddress", "email", "e mail", "ایمیل", "پست الکترونیک", "پست الکترونیکی"] },
     { key: "phone", autocomplete: ["tel", "tel-national", "tel-country-code"], types: ["tel"],
       keywords: ["phonenumber", "mobilenumber", "phone", "mobile", "cellphone", "telephone", "تلفن", "موبایل", "شماره تماس", "تلفن همراه"] },
     { key: "username", autocomplete: ["username"],
@@ -163,8 +172,60 @@
     return -1;
   }
 
+  // Persian (۰-۹) and Arabic-Indic (٠-٩) digits -> ASCII, for numeric fields
+  // whose validators usually reject non-ASCII digits.
+  function toAsciiDigits(value) {
+    return String(value == null ? "" : value)
+      .replace(/[۰-۹]/g, function (ch) { return String(ch.charCodeAt(0) - 0x06F0); })
+      .replace(/[٠-٩]/g, function (ch) { return String(ch.charCodeAt(0) - 0x0660); });
+  }
+
+  /*
+   * Enrich a saved profile with values a form may ask for in another shape
+   * than the one saved, so one saved profile fills more form layouts:
+   * - fullName <-> firstName/lastName (split or join as needed)
+   * - birthDate -> birthDay / birthMonth / birthYear for split date fields
+   * - numeric ids/codes/phone normalized to ASCII digits without separators
+   * The saved profile itself is never modified.
+   */
+  function deriveProfile(profile) {
+    var p = {};
+    profile = profile || {};
+    Object.keys(profile).forEach(function (k) { p[k] = profile[k]; });
+
+    if (!p.fullName && (p.firstName || p.lastName)) {
+      p.fullName = ((p.firstName || "") + " " + (p.lastName || "")).trim();
+    }
+    if (p.fullName && (!p.firstName || !p.lastName)) {
+      var parts = String(p.fullName).trim().split(/\s+/);
+      if (!p.firstName) p.firstName = parts[0] || "";
+      if (!p.lastName) p.lastName = parts.slice(1).join(" ");
+    }
+
+    if (p.birthDate) {
+      var m = toAsciiDigits(p.birthDate).trim()
+        .match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (m) {
+        if (!p.birthYear) p.birthYear = m[1];
+        if (!p.birthMonth) p.birthMonth = String(parseInt(m[2], 10));
+        if (!p.birthDay) p.birthDay = String(parseInt(m[3], 10));
+      }
+    }
+
+    ["nationalId", "postalCode"].forEach(function (k) {
+      if (p[k]) p[k] = toAsciiDigits(p[k]).replace(/[\s-]+/g, "");
+    });
+    if (p.phone) {
+      p.phone = toAsciiDigits(p.phone).replace(/[\s\-()]+/g, "");
+    }
+    if (p.email) p.email = String(p.email).trim();
+    return p;
+  }
+
   return {
     normalizeText: normalizeText,
+    toAsciiDigits: toAsciiDigits,
+    deriveProfile: deriveProfile,
     isSensitive: isSensitive,
     matchField: matchField,
     matchCustomField: matchCustomField,
