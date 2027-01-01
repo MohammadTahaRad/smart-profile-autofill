@@ -7,6 +7,9 @@ test("autocomplete attribute wins", () => {
   assert.equal(M.matchField({ autocomplete: "given-name", type: "text", name: "x" }), "firstName");
   assert.equal(M.matchField({ autocomplete: "email", type: "text" }), "email");
   assert.equal(M.matchField({ autocomplete: "postal-code", type: "text" }), "postalCode");
+  // Multi-token autocomplete: section/group token + field token.
+  assert.equal(M.matchField({ autocomplete: "shipping postal-code", type: "text" }), "postalCode");
+  assert.equal(M.matchField({ autocomplete: "section-blue billing street-address", type: "text" }), "address");
 });
 
 test("input type fallback", () => {
@@ -48,6 +51,9 @@ test("sensitive fields are never matched", () => {
   assert.equal(M.matchField({ type: "text", autocomplete: "one-time-code", label: "کد تایید" }), null);
   assert.equal(M.matchField({ type: "text", label: "شماره کارت" }), null);
   assert.equal(M.matchField({ type: "text", autocomplete: "cc-number" }), null);
+  // Sensitive token inside a multi-token autocomplete is still sensitive.
+  assert.equal(M.matchField({ type: "text", autocomplete: "billing cc-number" }), null);
+  assert.equal(M.matchField({ type: "text", autocomplete: "section-x current-password" }), null);
   assert.equal(M.matchField({ type: "text", label: "کد امنیتی (کپچا)" }), null);
 });
 

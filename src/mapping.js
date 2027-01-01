@@ -92,10 +92,20 @@
       .filter(Boolean).join(" "));
   }
 
+  // The autocomplete attribute can carry several tokens, e.g.
+  // "shipping postal-code" or "billing cc-number" (section/group tokens
+  // first, the field token last). Compare token by token, never the
+  // whole joined value.
+  function autocompleteTokens(d) {
+    return String(d.autocomplete || "").toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
   function isSensitive(d) {
-    var ac = normalizeText(d.autocomplete).replace(/ /g, "-");
     if ((d.type || "").toLowerCase() === "password") return true;
-    if (SENSITIVE_AUTOCOMPLETE.indexOf(ac) !== -1) return true;
+    var tokens = autocompleteTokens(d);
+    for (var i = 0; i < tokens.length; i++) {
+      if (SENSITIVE_AUTOCOMPLETE.indexOf(tokens[i]) !== -1) return true;
+    }
     var text = descriptorText(d);
     return SENSITIVE_KEYWORDS.some(function (kw) {
       return text.indexOf(normalizeText(kw)) !== -1;
@@ -112,10 +122,16 @@
     var type = (d.type || "").toLowerCase();
     if (SKIP_TYPES.indexOf(type) !== -1) return null;
 
-    var ac = normalizeText(d.autocomplete).replace(/ /g, "-");
-    if (ac && ac !== "off" && ac !== "on") {
+    var tokens = autocompleteTokens(d).filter(function (t) {
+      return t !== "off" && t !== "on";
+    });
+    if (tokens.length) {
       for (var i = 0; i < FIELD_DEFS.length; i++) {
-        if (FIELD_DEFS[i].autocomplete.indexOf(ac) !== -1) return FIELD_DEFS[i].key;
+        for (var t = 0; t < tokens.length; t++) {
+          if (FIELD_DEFS[i].autocomplete.indexOf(tokens[t]) !== -1) {
+            return FIELD_DEFS[i].key;
+          }
+        }
       }
     }
     for (var j = 0; j < FIELD_DEFS.length; j++) {
