@@ -158,17 +158,22 @@
   }
 
   // Custom user fields: [{label, value}] matched against the field's text.
+  // The longest matching label wins, so a specific custom field such as
+  // "نام خانوادگی" is not shadowed by a generic "نام" listed before it.
   function matchCustomField(d, customFields) {
     if (!d || isSensitive(d) || !customFields) return null;
     var text = descriptorText(d);
     if (!text) return null;
+    var best = null;
+    var bestLength = -1;
     for (var i = 0; i < customFields.length; i++) {
       var label = normalizeText(customFields[i] && customFields[i].label);
-      if (label && (text === label || text.indexOf(label) !== -1)) {
-        return customFields[i];
+      if (label && text.indexOf(label) !== -1 && label.length > bestLength) {
+        best = customFields[i];
+        bestLength = label.length;
       }
     }
-    return null;
+    return best;
   }
 
   // For <select>: find option index matching a value by value or visible text.

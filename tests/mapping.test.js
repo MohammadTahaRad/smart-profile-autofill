@@ -74,6 +74,11 @@ test("custom fields", () => {
   assert.equal(M.matchCustomField({ type: "text", label: "شماره دانشجویی" }, custom).value, "123");
   assert.equal(M.matchCustomField({ type: "text", label: "رمز عبور" },
     [{ label: "رمز عبور", value: "x" }]), null);
+  // Longest label wins: generic "نام" must not shadow "نام خانوادگی".
+  const both = [{ label: "نام", value: "generic" },
+    { label: "نام خانوادگی", value: "specific" }];
+  assert.equal(M.matchCustomField({ type: "text", label: "نام خانوادگی" }, both).value,
+    "specific");
 });
 
 test("select option matching", () => {
